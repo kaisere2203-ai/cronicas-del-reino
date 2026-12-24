@@ -1,0 +1,41 @@
+
+name: Compilar Cronicas del Reino APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar proyecto Android
+        run: |
+          mkdir android-project
+          ZIP_FILE=$(find . -maxdepth 1 -name 'cronicas_reino_android_studio*.zip' | head -n 1)
+          unzip -q "$ZIP_FILE" -d android-project
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compilar APK
+        run: gradle -p android-project assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cronicas-del-Reino-APK
+          path: android-project/app/build/outputs/apk/debug/*.apk
